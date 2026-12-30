@@ -1,470 +1,61 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hydrogen OS — Lightweight Artix-Based Linux</title>
+<title>Hydrogen OS</title>
 <style>
-  :root {
-    --bg-deep: #071226;
-    --bg-navy: #0b1c3d;
-    --blue-bright: #1e7dff;
-    --blue-glow: rgba(30, 125, 255, 0.35);
-    --card-bg: rgba(13, 30, 64, 0.65);
-    --card-border: rgba(130, 177, 255, 0.16);
-    --text-main: #f4f8ff;
-    --text-muted: #9eb4d6;
-  }
-
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-    color: var(--text-main);
-    background-color: var(--bg-deep);
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, #0066ff 0%, #093380 42%, transparent 75%),
-      linear-gradient(180deg, #07152e 0%, #071226 100%);
-    min-height: 100vh;
-    line-height: 1.5;
-    overflow-x: hidden;
-  }
-
-  /* ---------- Navbar ---------- */
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 28px;
-    padding: 16px 48px;
-    background: rgba(7, 18, 38, 0.65);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    margin-right: auto;
-    margin-left: auto;
-    padding-left: 110px;
-  }
-
-  .nav-links a {
-    color: var(--text-muted);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-    transition: color 0.2s ease;
-  }
-
-  .nav-links a:hover {
-    color: #fff;
-  }
-
-  /* ---------- Buttons ---------- */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 11px 22px;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    border: 1px solid transparent;
-  }
-
-  .btn:hover {
-    transform: translateY(-2px);
-  }
-
-  .btn-primary {
-    background: linear-gradient(180deg, #2986ff 0%, #0c62e4 100%);
-    color: #fff;
-    box-shadow: 0 8px 24px rgba(12, 98, 228, 0.4);
-  }
-
-  .btn-primary:hover {
-    box-shadow: 0 12px 30px rgba(30, 125, 255, 0.55);
-  }
-
-  .btn-secondary {
-    background: rgba(255, 255, 255, 0.06);
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.14);
-  }
-
-  .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.12);
-  }
-
-  .btn-sm {
-    padding: 8px 16px;
-    font-size: 13px;
-    border-radius: 8px;
-  }
-
-  /* ---------- Hero ---------- */
-  .hero {
-    position: relative;
-    text-align: center;
-    padding: 76px 20px 0;
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  .hero-logo {
-    font-size: clamp(54px, 8vw, 76px);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    background: linear-gradient(180deg, #ffffff 30%, #99c5ff 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 40px var(--blue-glow);
-  }
-
-  .hero-logo sub {
-    font-size: 0.48em;
-    vertical-align: baseline;
-    position: relative;
-    bottom: -0.18em;
-    margin-left: 2px;
-  }
-
-  .hero h1 {
-    margin-top: 18px;
-    font-size: clamp(24px, 4vw, 36px);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: #fff;
-  }
-
-  .hero p {
-    margin: 14px auto 0;
-    max-width: 560px;
-    color: var(--text-muted);
-    font-size: 16px;
-  }
-
-  .hero-actions {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-top: 30px;
-  }
-
-  /* ---------- Screenshot Mockup ---------- */
-  .screenshot-container {
-    max-width: 960px;
-    margin: 56px auto 0;
-    padding: 0 20px;
-  }
-
-  .window-frame {
-    border-radius: 16px;
-    overflow: hidden;
-    background: #0a1730;
-    border: 1px solid rgba(130, 177, 255, 0.22);
-    box-shadow:
-      0 30px 70px rgba(0, 0, 0, 0.55),
-      0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-  }
-
-  .screenshot-body {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    max-height: 460px;
-    width: 100%;
-    background: linear-gradient(135deg, #0d2147 0%, #12336e 50%, #091731 100%);
-    display: grid;
-    place-items: center;
-  }
-
-  .screenshot-body img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    position: relative;
-    z-index: 2;
-  }
-
-  .screenshot-fallback {
-    position: absolute;
-    text-align: center;
-    color: #9eb4d6;
-    font-size: 14px;
-    padding: 20px;
-    z-index: 1;
-  }
-
-  .screenshot-fallback strong {
-    display: block;
-    color: #fff;
-    font-size: 18px;
-    margin-bottom: 6px;
-  }
-
-  /* ---------- Stats Bar ---------- */
-  .stats {
-    max-width: 920px;
-    margin: 48px auto 0;
-    padding: 0 20px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
-
-  .stat-item {
-    text-align: center;
-    padding: 20px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-  }
-
-  .stat-item .value {
-    font-size: 22px;
-    font-weight: 800;
-    color: #fff;
-  }
-
-  .stat-item .label {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-top: 4px;
-  }
-
-  /* ---------- Why Section ---------- */
-  .why {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 88px 20px 96px;
-  }
-
-  .section-head {
-    text-align: center;
-    margin-bottom: 42px;
-  }
-
-  .section-head h2 {
-    font-size: clamp(24px, 3.5vw, 32px);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  .section-head p {
-    margin-top: 10px;
-    color: var(--text-muted);
-    font-size: 15px;
-  }
-
-  .why-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    list-style: none;
-  }
-
-  .card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 16px;
-    padding: 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
-    backdrop-filter: blur(8px);
-  }
-
-  .card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(78, 161, 255, 0.5);
-    background: rgba(18, 42, 88, 0.78);
-  }
-
-  .card.featured {
-    background: linear-gradient(135deg, rgba(16, 46, 102, 0.85) 0%, rgba(10, 26, 56, 0.9) 100%);
-    border-color: rgba(78, 161, 255, 0.35);
-  }
-
-  .icon-box {
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
-    background: rgba(30, 125, 255, 0.16);
-    border: 1px solid rgba(100, 168, 255, 0.28);
-    display: grid;
-    place-items: center;
-    color: #7ab8ff;
-  }
-
-  .thorium-icon {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #4d94ff 0 28%, #081833 29% 46%, #82b1ff 47% 100%);
-  }
-
-  .card h3 {
-    font-size: 18px;
-    font-weight: 700;
-    color: #fff;
-  }
-
-  .card p {
-    font-size: 14px;
-    color: var(--text-muted);
-    line-height: 1.6;
-  }
-
-  /* ---------- Footer ---------- */
-  footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 32px 20px;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 13px;
-  }
-
-  /* ---------- Responsive ---------- */
-  @media (max-width: 720px) {
-    .topbar {
-      padding: 14px 20px;
-    }
-    .nav-links {
-      display: none;
-    }
-    .stats {
-      grid-template-columns: 1fr;
-    }
-    .why-grid {
-      grid-template-columns: 1fr;
-    }
-    .hero {
-      padding-top: 52px;
-    }
-  }
+:root{color-scheme:dark;--bg:#07142c;--line:#ffffff1f;--text:#fff;--mute:#9db4d8;--blue:#1b74f0}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,sans-serif;line-height:1.6;color:var(--text);background:radial-gradient(90% 520px at 50% 0,#0646b0,transparent) var(--bg) no-repeat}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid #89c2ff;outline-offset:3px}
+main{max-width:780px;margin:auto;padding:0 20px;text-align:center}
+.logo{font-size:88px;font-weight:700;line-height:1;margin-top:56px}
+.logo sub{font-size:.48em;vertical-align:baseline;color:#b9ddff}
+h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.02em;margin:16px 0 8px}
+.lead{color:var(--mute);max-width:480px;margin:auto}
+.buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:28px 0 48px}
+.btn{padding:10px 22px;border-radius:8px;border:1px solid var(--line);font-weight:600;font-size:14px;background:#ffffff14}
+.btn.main{background:var(--blue);border-color:var(--blue)}
+.shot{aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#10285a;display:grid;place-items:center;color:var(--mute)}
+.shot img{grid-area:1/1;width:100%;height:100%;object-fit:cover}
+.shot span{grid-area:1/1}
+h2{margin:64px 0 16px;font-size:24px}
+dl{text-align:left}
+dl div{display:grid;grid-template-columns:180px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+dd{color:var(--mute)}
+footer{margin:64px 0 24px;color:var(--mute);font-size:13px}
+@media(max-width:520px){dl div{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
-
-  <nav class="topbar">
-    <div class="nav-links">
-      <a href="#preview">Preview</a>
-      <a href="#features">Features</a>
-    </div>
-    <a class="btn btn-primary btn-sm" href="#download">Download (.iso)</a>
-  </nav>
-
-  <header class="hero">
-    <div class="hero-logo">H<sub>2</sub></div>
-    <h1>Fast, Minimal, Systemd-Free Linux.</h1>
-    <p>
-      Hydrogen OS brings modern performance to older hardware with a sub-1 GB ISO,
-      pre-tuned zram swap, and Thorium Browser out of the box.
-    </p>
-    <div class="hero-actions" id="download">
-      <a class="btn btn-primary" href="#">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Download .iso
-      </a>
-      <a class="btn btn-secondary" href="#features">Explore Features</a>
-    </div>
-  </header>
-
-  <div class="screenshot-container" id="preview">
-    <div class="window-frame">
-      <div class="screenshot-body">
-        <img src="screenshot.png" alt="Hydrogen OS desktop screenshot"
-             onerror="this.style.display='none'">
-        <div class="screenshot-fallback">
-          <strong>Hydrogen OS Desktop</strong>
-          Place your <code>screenshot.png</code> in the same folder to preview it here.
-        </div>
-      </div>
-    </div>
+<main>
+  <div class="logo">H<sub>2</sub></div>
+  <h1>Fast, Minimal, Systemd-Free Linux.</h1>
+  <p class="lead">Hydrogen OS is a light Artix-based desktop with zram swap and the Thorium browser ready to use.</p>
+  <div class="buttons">
+    <a class="btn main" href="download.html">Download .iso</a>
+    <a class="btn" href="#features">Explore features</a>
   </div>
 
-  <div class="stats">
-    <div class="stat-item">
-      <div class="value">&lt; 1 GB</div>
-      <div class="label">Compact Live ISO</div>
-    </div>
-    <div class="stat-item">
-      <div class="value">runit</div>
-      <div class="label">Fast, Simple Init System</div>
-    </div>
-    <div class="stat-item">
-      <div class="value">zram</div>
-      <div class="label">Pre-tuned Memory Swap</div>
-    </div>
+  <!-- Save a desktop screenshot as screenshot.png next to this file -->
+  <div class="shot" id="preview">
+    <span>Desktop preview</span>
+    <img src="screenshot.png" alt="Hydrogen OS desktop" onerror="this.remove()">
   </div>
 
-  <section class="why" id="features">
-    <div class="section-head">
-      <h2>Why Choose Hydrogen OS?</h2>
-      <p>Built from the ground up to stay lean, responsive, and easy to maintain.</p>
-    </div>
-
-    <ul class="why-grid">
-      <li class="card featured">
-        <div class="icon-box">
-          <span class="thorium-icon"></span>
-        </div>
-        <h3>Thorium as Default Browser</h3>
-        <p>Experience blazing-fast web browsing right after installation with the compiler-optimized Thorium browser pre-installed.</p>
-      </li>
-
-      <li class="card">
-        <div class="icon-box">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        </div>
-        <h3>Extremely Lightweight</h3>
-        <p>Engineered to breathe new life into very old PCs and low-spec laptops without sacrificing day-to-day responsiveness.</p>
-      </li>
-
-      <li class="card">
-        <div class="icon-box">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
-        </div>
-        <h3>No systemd — Powered by runit</h3>
-        <p>Enjoy fast boot times and clean, straightforward service management powered by Artix Linux and runit.</p>
-      </li>
-
-      <li class="card">
-        <div class="icon-box">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
-        </div>
-        <h3>Sub-1 GB ISO &amp; Performance Tuning</h3>
-        <p>Quick to download and flash, equipped with zram swap and sensible kernel tweaks for smooth multitasking.</p>
-      </li>
-    </ul>
-  </section>
-
-  <footer>
-    Hydrogen OS • Built on Artix Linux
-  </footer>
-
+  <h2 id="features">Features</h2>
+  <dl>
+    <div><dt>No systemd</dt><dd>Built on Artix Linux with runit.</dd></div>
+    <div><dt>Light desktop</dt><dd>LXDE with a Ly login screen.</dd></div>
+    <div><dt>Thorium Browser</dt><dd>Installed out of the box.</dd></div>
+    <div><dt>zram swap</dt><dd>Compressed swap in memory, set up for you.</dd></div>
+    <div><dt>Easy install</dt><dd>Graphical Calamares installer with the GRUB bootloader.</dd></div>
+    <div><dt>htwo</dt><dd>Hydrogen’s own package manager command.</dd></div>
+  </dl>
+  <footer>Hydrogen OS 3.1, 64-bit</footer>
+</main>
 </body>
 </html>
