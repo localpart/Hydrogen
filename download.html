@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Hydrogen OS</title>
+<style>
+:root{color-scheme:dark;--bg:#07142c;--card:#0f2147;--line:#ffffff1a;--text:#eef4ff;--mute:#9db4d8;--blue:#1b74f0}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.5;background:var(--bg);color:var(--text);text-align:center}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid #89c2ff;outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;max-width:1220px;margin:auto;padding:8px 20px}
+.brand{font-size:24px;font-weight:800}
+.brand sub,.tile sub{font-size:.55em;vertical-align:baseline}
+.pill{display:inline-block;padding:7px 18px;border-radius:99px;font-size:14px;background:#ffffff12}
+.pill.blue{background:var(--blue)}
+.hero{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 20px}
+.tile{width:94px;height:94px;border-radius:24px;background:var(--blue);display:grid;place-content:center;font-size:52px;font-weight:800;color:#fff}
+h1{font-size:clamp(26px,5vw,32px);font-weight:600;margin:16px 0 4px}
+.mute{color:var(--mute)}
+.hero .pill{margin-top:18px}
+.note{max-width:383px;margin-top:28px;padding:14px 18px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;text-align:left;color:var(--mute)}
+.note a{text-decoration:underline}
+section{max-width:620px;margin:auto;padding:40px 20px 80px}
+h2{font-size:21px;font-weight:600;margin-bottom:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
+.row small{display:block;color:var(--mute)}
+pre{margin-top:12px;padding:14px;border-radius:10px;background:#040c1d;text-align:left;overflow-x:auto;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html" aria-label="Hydrogen OS home">H<sub>2</sub></a>
+  <a class="pill blue" href="#all">Download</a>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="tile" aria-hidden="true"><span>H<sub>2</sub></span></div>
+    <h1>Download Hydrogen OS</h1>
+    <p class="mute">Available for 64-bit PCs, BIOS and UEFI.</p>
+    <a class="pill" href="#all">↓ See all downloads</a>
+    <p class="note">Hydrogen OS is Very Un-Stable, so try it on virtual machine firts or just install to your another pc ...</p>
+  </div>
+
+  <section id="all">
+    <h2>All downloads</h2>
+    <!-- Change these links to where you upload the files -->
+    <div class="row">
+      <div>Hydrogen OS 3.1<small>ISO image, x86_64</small></div>
+      <a class="pill blue" href="hydrogen-3.1-x86_64.iso" download>Download</a>
+    </div>
+    <div class="row">
+      <div>Checksum<small>SHA-256, to verify your download</small></div>
+      <a class="pill" href="hydrogen-3.1-x86_64.iso.sha256" download>Download</a>
+    </div>
+
+    <h2 style="margin-top:40px">Write it to a USB drive</h2>
+    <p class="mute">Replace /dev/sdX with your USB drive. This erases the whole drive.</p>
+    <pre>sudo dd if=hydrogen-3.1-x86_64.iso of=/dev/sdX bs=4M conv=fsync status=progress</pre>
+  </section>
+</main>
+</body>
+</html>
